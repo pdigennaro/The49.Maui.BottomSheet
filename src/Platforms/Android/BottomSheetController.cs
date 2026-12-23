@@ -493,7 +493,10 @@ public class BottomSheetController
 
             // Set the midway detent by calculating the ratio using the top detent info
             var ratio = ((midway * density) + keyboardHeight + BottomInset) / _frame.LayoutParameters.Height;
-            _behavior.HalfExpandedRatio = (float)ratio;
+            // before the first layout the available height is negative, and so can be the ratio: Android throws
+            // outside of 0-1. Skip it, OnLayoutChange sets it once the sheet has its size
+            if (ratio > 0 && ratio < 1)
+                _behavior.HalfExpandedRatio = (float)ratio;
 
             // Set the bottom detent using the peekHeight
             _behavior.PeekHeight = (int)(bottom * density) + BottomInset + keyboardHeight;
